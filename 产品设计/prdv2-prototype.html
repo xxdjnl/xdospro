@@ -1,0 +1,2087 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>硬件造价平台 PRD v2 原型</title>
+  <style>
+    :root {
+      --pink: #f30b83;
+      --pink-2: #ff4ba8;
+      --violet: #5d2ee6;
+      --violet-2: #7b38f0;
+      --ink: #202124;
+      --muted: #74717a;
+      --line: #ece5ea;
+      --line-strong: #dfd7de;
+      --soft: #f8f3f6;
+      --soft-2: #fbf7fa;
+      --white: #ffffff;
+      --green: #24a46d;
+      --orange: #e9892f;
+      --red: #d94747;
+      --shadow: 0 18px 50px rgba(63, 47, 71, 0.08);
+      --radius: 8px;
+      --side-width: 292px;
+      --thread-width: 314px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-width: 1180px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 4% 15%, rgba(249, 18, 132, 0.08), transparent 32%),
+        linear-gradient(90deg, #fff7fb 0%, #fff 26%, #fff 100%);
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      background: transparent;
+      color: inherit;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: var(--side-width) var(--thread-width) minmax(720px, 1fr);
+      min-height: 100vh;
+    }
+
+    body:not(.inquiry-layout) .app {
+      grid-template-columns: var(--side-width) minmax(900px, 1fr);
+    }
+
+    body:not(.inquiry-layout) .thread {
+      display: none;
+    }
+
+    .sidebar {
+      position: relative;
+      padding: 0 18px 28px 0;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.64)),
+        radial-gradient(circle at 0 88%, rgba(245, 29, 160, 0.24), transparent 36%);
+      border-right: 1px solid rgba(234, 223, 232, 0.88);
+      overflow: hidden;
+    }
+
+    .sidebar::after {
+      content: "";
+      position: absolute;
+      top: 62px;
+      right: 20px;
+      width: 6px;
+      height: 505px;
+      border-radius: 99px;
+      background: linear-gradient(180deg, rgba(227, 220, 227, 0.85), rgba(227, 220, 227, 0.25));
+    }
+
+    .brand {
+      height: 58px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-left: 8px;
+      font-size: 24px;
+      font-weight: 800;
+      color: #09080b;
+    }
+
+    .mark {
+      width: 36px;
+      height: 36px;
+      position: relative;
+      flex: 0 0 auto;
+    }
+
+    .mark::before,
+    .mark::after {
+      content: "";
+      position: absolute;
+      border-radius: 4px;
+      background: linear-gradient(135deg, var(--pink), var(--violet));
+      transform: skewY(-30deg);
+    }
+
+    .mark::before {
+      width: 15px;
+      height: 30px;
+      left: 5px;
+      top: 2px;
+    }
+
+    .mark::after {
+      width: 15px;
+      height: 23px;
+      right: 4px;
+      top: 8px;
+      opacity: 0.92;
+    }
+
+    .brand .fold {
+      margin-left: auto;
+      margin-right: 18px;
+      width: 28px;
+      height: 28px;
+      color: #8a858d;
+      display: grid;
+      place-items: center;
+    }
+
+    .nav {
+      padding-top: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .nav-section {
+      margin-bottom: 12px;
+    }
+
+    .nav-title,
+    .nav-link {
+      height: 58px;
+      display: grid;
+      grid-template-columns: 44px 1fr 24px;
+      align-items: center;
+      padding-left: 30px;
+      border-radius: 8px;
+      color: #1f1d21;
+      font-size: 17px;
+      line-height: 1;
+    }
+
+    .nav-title svg,
+    .nav-link svg {
+      width: 20px;
+      height: 20px;
+      stroke-width: 1.9;
+    }
+
+    .nav-title .chevron {
+      width: 16px;
+      height: 16px;
+      color: #3b383d;
+    }
+
+    .subnav {
+      padding: 0 0 4px 78px;
+    }
+
+    .subnav button {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 58px;
+      text-align: left;
+      padding: 0 14px 0 6px;
+      color: #28252b;
+      font-size: 16px;
+      border-radius: 8px;
+    }
+
+    .subnav button.active {
+      color: var(--pink);
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: 0 15px 40px rgba(236, 30, 139, 0.08);
+    }
+
+    .subnav button.active::before {
+      content: "";
+      position: absolute;
+      left: -78px;
+      top: 0;
+      width: 3px;
+      height: 58px;
+      background: var(--pink);
+      border-radius: 0 6px 6px 0;
+    }
+
+    .thread {
+      background: rgba(255, 255, 255, 0.74);
+      border-right: 1px solid var(--line);
+      padding: 24px 28px;
+    }
+
+    .thread-head {
+      height: 35px;
+      display: flex;
+      align-items: center;
+      color: #85818a;
+    }
+
+    .icon-only {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+    }
+
+    .icon-only:hover {
+      background: var(--soft);
+    }
+
+    .search {
+      margin-top: 4px;
+      height: 40px;
+      border: 1px solid var(--line-strong);
+      background: #f8f2f6;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      color: #a29da5;
+    }
+
+    .search input {
+      border: 0;
+      background: transparent;
+      outline: 0;
+      width: 100%;
+      color: var(--ink);
+    }
+
+    .primary {
+      height: 48px;
+      margin-top: 18px;
+      width: 100%;
+      color: var(--white);
+      border-radius: 8px;
+      background: linear-gradient(100deg, var(--pink), var(--violet));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(134, 48, 222, 0.2);
+    }
+
+    .thread-label {
+      margin: 30px 0 18px;
+      font-size: 14px;
+      color: #706b73;
+    }
+
+    .thread-item {
+      height: 46px;
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      align-items: center;
+      gap: 2px;
+      color: #3a363d;
+      font-size: 16px;
+      border-radius: 8px;
+      padding: 0 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .thread-item.active,
+    .thread-item:hover {
+      background: #faf6f9;
+    }
+
+    .thread-item span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .workspace {
+      position: relative;
+      padding: 60px 32px 28px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .workspace::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 58px;
+      background: linear-gradient(180deg, rgba(249, 242, 247, 0.95), rgba(255, 255, 255, 0.86));
+      border-bottom-left-radius: 24px;
+      pointer-events: none;
+    }
+
+    .user {
+      position: absolute;
+      top: 10px;
+      right: 28px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      color: #2a262b;
+      z-index: 2;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 62% 42%, #fff 0 4px, transparent 5px),
+        radial-gradient(circle at 37% 42%, #fff 0 4px, transparent 5px),
+        linear-gradient(145deg, #fff6e6, #ffe2ee);
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.78);
+    }
+
+    .main-card {
+      min-height: calc(100vh - 88px);
+      border-radius: 8px;
+      border: 1px solid #f0e9ee;
+      background: #fff;
+      box-shadow: var(--shadow);
+      padding: 28px;
+      overflow: auto;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .page-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 22px;
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--pink);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 30px;
+      line-height: 1.22;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      margin: 9px 0 0;
+      color: #6d6871;
+      font-size: 15px;
+      line-height: 1.6;
+      max-width: 720px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      color: #353139;
+      padding: 0 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .btn.fill {
+      border-color: transparent;
+      color: #fff;
+      background: linear-gradient(100deg, var(--pink), var(--violet));
+      box-shadow: 0 12px 26px rgba(132, 44, 221, 0.16);
+    }
+
+    .btn.warn {
+      border-color: #f3d6b8;
+      background: #fff8ef;
+      color: #9b5d15;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid.cols-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .grid.cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .grid.cols-2 {
+      grid-template-columns: 1.08fr 0.92fr;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+      padding: 18px;
+    }
+
+    .panel.tint {
+      background: linear-gradient(180deg, #fff, #fff8fb);
+    }
+
+    .metric {
+      min-height: 108px;
+    }
+
+    .metric .label {
+      color: #77727b;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .metric .value {
+      font-size: 28px;
+      font-weight: 760;
+      margin-bottom: 10px;
+    }
+
+    .metric .note {
+      font-size: 13px;
+      color: #77727b;
+    }
+
+    .good {
+      color: var(--green);
+    }
+
+    .hot {
+      color: var(--pink);
+    }
+
+    .orange {
+      color: var(--orange);
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .tabs {
+      display: inline-flex;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 8px;
+      background: #f5edf2;
+      border: 1px solid #eee4eb;
+    }
+
+    .tab {
+      height: 30px;
+      border-radius: 6px;
+      padding: 0 13px;
+      color: #746e77;
+      font-size: 14px;
+    }
+
+    .tab.active {
+      background: #fff;
+      color: #252228;
+      box-shadow: 0 4px 12px rgba(66, 52, 67, 0.08);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 13px;
+      color: #67616b;
+    }
+
+    .field input,
+    .field textarea,
+    .field select {
+      width: 100%;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: #fbf7fa;
+      color: #252228;
+      outline: 0;
+      padding: 10px 12px;
+    }
+
+    .field textarea {
+      min-height: 100px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .checks {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .check {
+      min-height: 34px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      padding: 7px 11px;
+      background: #fff;
+      color: #4f4953;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .check input {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--pink);
+    }
+
+    .query-action {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .status-note {
+      font-size: 13px;
+      color: #77727b;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 5px rgba(36, 164, 109, 0.1);
+    }
+
+    .result-shell {
+      margin-top: 16px;
+    }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .step {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fff;
+      min-height: 88px;
+    }
+
+    .step .num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      color: #fff;
+      background: linear-gradient(135deg, var(--pink), var(--violet));
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      margin-bottom: 9px;
+    }
+
+    .step strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .step span {
+      color: #77727b;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .price-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      background: #fff;
+      min-height: 128px;
+    }
+
+    .price-card.highlight {
+      border-color: rgba(243, 11, 131, 0.22);
+      background: linear-gradient(180deg, #fff, #fff7fb);
+    }
+
+    .price-card .source {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #736d76;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .price {
+      font-size: 27px;
+      font-weight: 780;
+      margin-bottom: 8px;
+    }
+
+    .pill-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      min-height: 26px;
+      border-radius: 999px;
+      padding: 5px 10px;
+      background: #f7f2f6;
+      color: #5d5660;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .pill.green {
+      color: #16744b;
+      background: #eaf8f1;
+    }
+
+    .pill.pink {
+      color: #a70f5b;
+      background: #fff0f7;
+    }
+
+    .pill.orange {
+      color: #935414;
+      background: #fff5e9;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      padding: 13px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: #77727b;
+      font-weight: 600;
+      background: #fbf8fa;
+    }
+
+    td {
+      color: #312d34;
+    }
+
+    .table-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--line-strong);
+      padding: 0 8px;
+      font-size: 12px;
+      background: #fff;
+      color: #4c4650;
+      white-space: nowrap;
+    }
+
+    .mini-btn.primary-lite {
+      color: #a40a58;
+      border-color: #fac3df;
+      background: #fff3f8;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .side-stack {
+      display: grid;
+      gap: 16px;
+    }
+
+    .approval {
+      border: 1px dashed #f2b6d7;
+      border-radius: 8px;
+      padding: 14px;
+      background: #fff8fb;
+    }
+
+    .approval h3 {
+      margin: 0 0 12px;
+      font-size: 16px;
+    }
+
+    .kv {
+      display: grid;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .kv div {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 10px;
+    }
+
+    .kv span:first-child {
+      color: #77727b;
+    }
+
+    .report-preview {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      min-height: 420px;
+      padding: 22px;
+      position: relative;
+    }
+
+    .report-preview::before {
+      content: "客户交付版";
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      color: #a40a58;
+      background: #fff0f7;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .report-preview h2 {
+      margin: 0 0 18px;
+      font-size: 22px;
+    }
+
+    .report-line {
+      display: grid;
+      grid-template-columns: 1fr 130px 130px;
+      gap: 10px;
+      border-bottom: 1px solid var(--line);
+      padding: 12px 0;
+      font-size: 13px;
+    }
+
+    .report-line strong {
+      font-size: 14px;
+    }
+
+    .mask-check {
+      display: grid;
+      gap: 12px;
+    }
+
+    .mask-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+    }
+
+    .mask-row b {
+      color: #28242b;
+    }
+
+    .log-row {
+      display: grid;
+      grid-template-columns: 130px 1fr 110px;
+      gap: 12px;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+      padding: 12px 0;
+      font-size: 13px;
+    }
+
+    .detail-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .detail-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .detail-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .audit-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .audit-cell {
+      min-height: 70px;
+      padding: 12px;
+      border-right: 1px solid var(--line);
+      background: #fff;
+      font-size: 13px;
+    }
+
+    .audit-cell:last-child {
+      border-right: 0;
+    }
+
+    .audit-cell span {
+      display: block;
+      color: #77727b;
+      margin-bottom: 8px;
+    }
+
+    .audit-cell b {
+      display: block;
+      font-size: 15px;
+      color: #29252c;
+    }
+
+    .notice {
+      min-height: 36px;
+      border-radius: 8px;
+      background: #fff7e8;
+      color: #8d5a12;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      margin: 12px 0;
+    }
+
+    .result-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .result-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .result-card-title {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .result-card-title input {
+      margin-top: 4px;
+      accent-color: var(--pink);
+    }
+
+    .result-detail {
+      border-top: 1px solid var(--line);
+      margin-top: 10px;
+      padding-top: 10px;
+      color: #59535d;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr 1fr 1fr 1.4fr auto auto;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .filter-row input,
+    .filter-row select {
+      height: 34px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: #fbf7fa;
+      padding: 0 10px;
+      outline: 0;
+      font-size: 13px;
+      min-width: 0;
+    }
+
+    .bar {
+      height: 8px;
+      border-radius: 999px;
+      background: #f2eaf0;
+      overflow: hidden;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--pink), var(--violet));
+    }
+
+    .chart {
+      height: 220px;
+      display: flex;
+      align-items: end;
+      gap: 12px;
+      padding-top: 16px;
+    }
+
+    .chart div {
+      flex: 1;
+      border-radius: 6px 6px 0 0;
+      background: linear-gradient(180deg, rgba(243, 11, 131, 0.88), rgba(93, 46, 230, 0.72));
+      min-height: 40px;
+      position: relative;
+    }
+
+    .chart div span {
+      position: absolute;
+      left: 50%;
+      bottom: -24px;
+      transform: translateX(-50%);
+      font-size: 12px;
+      color: #77727b;
+    }
+
+    .empty-state {
+      min-height: 460px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: #6f6972;
+    }
+
+    .empty-state h2 {
+      margin: 16px 0 8px;
+      font-size: 26px;
+      color: #29252c;
+    }
+
+    .orb {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--pink), var(--violet));
+    }
+
+    svg {
+      display: block;
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 2;
+    }
+
+    @media (max-width: 1280px) {
+      :root {
+        --side-width: 260px;
+        --thread-width: 288px;
+      }
+
+      .grid.cols-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .stepper {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body class="inquiry-layout">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="mark" aria-hidden="true"></div>
+        <span>FYUN AI+</span>
+        <button class="fold" aria-label="折叠菜单">
+          <svg viewBox="0 0 24 24"><path d="M4 7h12"/><path d="M4 12h16"/><path d="M4 17h12"/></svg>
+        </button>
+      </div>
+
+      <nav class="nav" aria-label="主导航">
+        <div class="nav-section">
+          <div class="nav-title">
+            <svg viewBox="0 0 24 24"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>我的助理</span>
+            <svg class="chevron" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>
+          </div>
+          <div class="subnav">
+            <button type="button">小云</button>
+            <button type="button">添加助理</button>
+          </div>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-title">
+            <svg viewBox="0 0 24 24"><path d="M4 5h16v10H4z"/><path d="M8 21h8"/><path d="M12 15v6"/></svg>
+            <span>AI应用</span>
+            <svg class="chevron" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>
+          </div>
+          <div class="subnav">
+            <button type="button">AI发票助手</button>
+          </div>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-title">
+            <svg viewBox="0 0 24 24"><path d="M9 5h6"/><path d="M9 3h6v4H9z"/><path d="M5 7h14v14H5z"/><path d="m8 13 2 2 5-5"/></svg>
+            <span>项目造价</span>
+            <svg class="chevron" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>
+          </div>
+          <div class="subnav">
+            <button type="button" data-page="dashboard">硬件造价</button>
+            <button class="active" type="button" data-page="inquiry">智能询价</button>
+            <button type="button" data-page="resource">硬件资源库</button>
+            <button type="button" data-page="price">硬件价格库</button>
+            <button type="button" data-page="case">项目案例库</button>
+            <button type="button" data-page="contract">项目合同库</button>
+            <button type="button" data-page="report">报告脱敏</button>
+          </div>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-title">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M3 12h18"/></svg>
+            <span>商机助手</span>
+            <svg class="chevron" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>
+          </div>
+          <div class="subnav">
+            <button type="button">数据源配置</button>
+            <button type="button">业务配置</button>
+            <button type="button" data-page="log">操作日志</button>
+          </div>
+        </div>
+      </nav>
+    </aside>
+
+    <aside class="thread">
+      <div class="thread-head">
+        <button class="icon-only" aria-label="工作台视图">
+          <svg viewBox="0 0 24 24"><path d="M4 5h7v14H4z"/><path d="M13 5h7v14h-7z"/></svg>
+        </button>
+      </div>
+      <div class="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input aria-label="搜索任务记录" placeholder="搜索任务记录">
+      </div>
+      <button class="primary" type="button" id="newInquiry">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+        新建硬件询价
+      </button>
+
+      <div class="thread-label">最近</div>
+      <button class="thread-item active" type="button" data-page="inquiry">
+        <svg viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg>
+        <span>GPU服务器型号缺失询价</span>
+      </button>
+      <button class="thread-item" type="button" data-page="price">
+        <svg viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg>
+        <span>核心交换机近期中标价</span>
+      </button>
+      <button class="thread-item" type="button" data-page="report">
+        <svg viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg>
+        <span>客户报告品牌脱敏检查</span>
+      </button>
+      <button class="thread-item" type="button" data-page="resource">
+        <svg viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg>
+        <span>新增视频监控设备分类</span>
+      </button>
+      <button class="thread-item" type="button" data-page="contract">
+        <svg viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg>
+        <span>历史项目合同和报告入库</span>
+      </button>
+      <button class="thread-item" type="button" data-page="log">
+        <svg viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg>
+        <span>非相关人员价格查询预警</span>
+      </button>
+    </aside>
+
+    <main class="workspace">
+      <div class="user">
+        <div class="avatar" aria-hidden="true"></div>
+        <span>夏晓东</span>
+      </div>
+
+      <section class="main-card" aria-live="polite">
+        <div class="page active" id="page-inquiry">
+          <div class="page-top">
+            <div>
+              <div class="eyebrow">
+                <svg viewBox="0 0 24 24"><path d="M12 2v4"/><path d="M12 18v4"/><path d="M4.93 4.93 7.76 7.76"/><path d="m16.24 16.24 2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><path d="m4.93 19.07 2.83-2.83"/><path d="m16.24 7.76 2.83-2.83"/></svg>
+                智能询价
+              </div>
+              <h1>现有库未命中时，快速找到可验证价格</h1>
+              <p class="lead">先查内部资源库、价格库和案例库；未命中后联动大模型参考价与同型号中标信息。用户定位来源后决定是否加入硬件资源库和价格库。</p>
+            </div>
+            <div class="top-actions">
+              <button class="btn">
+                <svg viewBox="0 0 24 24"><path d="M3 12h18"/><path d="M12 3v18"/></svg>
+                导入清单
+              </button>
+              <button class="btn fill" id="runQueryTop">
+                <svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
+                开始询价
+              </button>
+            </div>
+          </div>
+
+          <div class="panel tint">
+            <div class="detail-toolbar">
+              <div class="detail-title">
+                <svg viewBox="0 0 24 24"><path d="M15 18h6"/><path d="M15 12h6"/><path d="M15 6h6"/><path d="M3 6h6v6H3z"/><path d="M3 16h6v2H3z"/></svg>
+                12026年05月18日智能询价
+              </div>
+              <div class="detail-actions">
+                <button class="btn">项目底稿预览/导出</button>
+                <button class="btn">价格审定清单预览/导出</button>
+                <button class="btn">重新询价</button>
+                <button class="btn">移动至其他项目</button>
+                <button class="btn fill">价格审定</button>
+              </div>
+            </div>
+
+            <div class="section-title">
+              <h2>询价记录</h2>
+              <div class="tabs"><button class="tab active">智能询价 2026/05/18 15:34:38</button><button class="tab">57 结果</button><button class="tab">已选定</button></div>
+            </div>
+            <div class="notice">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+              提示：未输入送审单价时，系统按推荐单价进行计算；所有审定依据需保留来源和时间。
+            </div>
+            <table>
+              <tbody>
+                <tr><th style="width:88px">名称</th><td>AI算力服务器</td><th style="width:88px">内部品牌</th><td>仅内部展示</td><th style="width:88px">型号</th><td>A800 GPU 8卡</td></tr>
+                <tr><th>参数</th><td colspan="5">用于视频结构化分析和模型推理，要求 8 卡 GPU、双路 CPU、512GB 内存、企业级 SSD，支持本地部署。</td></tr>
+                <tr><th>备注</th><td colspan="5">客户报告正文按“AI算力服务器（GPU加速型）”展示，不展示品牌。</td></tr>
+              </tbody>
+            </table>
+            <div class="audit-grid" style="margin-top:12px">
+              <div class="audit-cell"><span>送审单价</span><b>¥2,372,292.73</b></div>
+              <div class="audit-cell"><span>送审数量</span><b>1 批</b></div>
+              <div class="audit-cell"><span>送审总价</span><b>¥2,372,292.73</b></div>
+              <div class="audit-cell"><span>审定单价</span><b>¥2,364,091.33</b></div>
+              <div class="audit-cell"><span>审定数量</span><b>1 批</b></div>
+              <div class="audit-cell"><span>审减/增金额</span><b class="orange">¥8,201.40</b></div>
+              <div class="audit-cell"><span>审减率</span><b>0.35%</b></div>
+            </div>
+          </div>
+
+          <div class="grid cols-2">
+            <div class="panel tint">
+              <div class="section-title">
+                <h2>询价输入</h2>
+                <div class="tabs" aria-label="询价模式">
+                  <button class="tab active" type="button">普通询价</button>
+                  <button class="tab" type="button">深度研究</button>
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="deviceName">硬件名称</label>
+                  <input id="deviceName" value="AI算力服务器">
+                </div>
+                <div class="field">
+                  <label for="model">型号或关键词</label>
+                  <input id="model" value="A800 GPU 8卡">
+                </div>
+                <div class="field full">
+                  <label for="spec">规格参数与使用场景</label>
+                  <textarea id="spec">用于视频结构化分析和模型推理，要求 8 卡 GPU、双路 CPU、512GB 内存、企业级 SSD，支持本地部署。</textarea>
+                </div>
+                <div class="field">
+                  <label for="region">查询地区</label>
+                  <select id="region">
+                    <option>全国</option>
+                    <option>广东</option>
+                    <option>浙江</option>
+                    <option>江苏</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="period">公告时间范围</label>
+                  <select id="period">
+                    <option>近 12 个月</option>
+                    <option>近 6 个月</option>
+                    <option>近 3 个月</option>
+                    <option>不限</option>
+                  </select>
+                </div>
+              </div>
+              <div class="checks">
+                <label class="check"><input type="checkbox" checked>查询中标信息</label>
+                <label class="check"><input type="checkbox" checked>中国政府招标网</label>
+                <label class="check"><input type="checkbox" checked>需要替代方案</label>
+                <label class="check"><input type="checkbox" checked>含税价格口径</label>
+                <label class="check"><input type="checkbox">只看同型号</label>
+              </div>
+              <div class="query-action">
+                <div class="status-note"><span class="dot"></span><span id="queryStatus">已准备：内部库、价格库、中国政府招标网、大模型</span></div>
+                <button class="btn fill" id="runQuery">
+                  <svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
+                  执行询价
+                </button>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="section-title">
+                <h2>入库决策</h2>
+                <span class="pill pink">待人工确认</span>
+              </div>
+              <div class="approval">
+                <h3>建议新建硬件资源</h3>
+                <div class="kv">
+                  <div><span>通用名称</span><b>AI算力服务器（GPU加速型）</b></div>
+                  <div><span>分类</span><b>计算设备 / 服务器</b></div>
+                  <div><span>内部品牌</span><b>仅内部识别，不进入客户报告</b></div>
+                  <div><span>价格类型</span><b>中标价格 + AI参考价</b></div>
+                  <div><span>审核人</span><b>资源管理员、价格维护员</b></div>
+                </div>
+                <div class="pill-row" style="margin-top:14px">
+                  <button class="mini-btn primary-lite">加入资源库</button>
+                  <button class="mini-btn">加入价格库</button>
+                  <button class="mini-btn">保存询价记录</button>
+                </div>
+              </div>
+              <div class="approval" style="margin-top:14px">
+                <h3>客户报告展示</h3>
+                <div class="kv">
+                  <div><span>展示名称</span><b>AI算力服务器（GPU加速型）</b></div>
+                  <div><span>品牌状态</span><b class="good">已脱敏</b></div>
+                  <div><span>证据处理</span><b>原始来源归档，正文仅展示证据编号</b></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-shell">
+            <div class="stepper">
+              <div class="step">
+                <div class="num">1</div>
+                <strong>资源库匹配</strong>
+                <span>未找到同型号，找到 2 个相近资源</span>
+              </div>
+              <div class="step">
+                <div class="num">2</div>
+                <strong>价格库检索</strong>
+                <span>无近 6 个月有效价格，需补价</span>
+              </div>
+              <div class="step">
+                <div class="num">3</div>
+                <strong>中标信息</strong>
+                <span>中国政府招标网等来源命中 57 条结果</span>
+              </div>
+              <div class="step">
+                <div class="num">4</div>
+                <strong>大模型询价</strong>
+                <span>输出价格区间与替代方案</span>
+              </div>
+              <div class="step">
+                <div class="num">5</div>
+                <strong>人工确认</strong>
+                <span>确认后进入资源库和价格库审核</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid cols-4" style="margin-top:16px">
+            <div class="price-card highlight">
+              <div class="source">
+                <svg viewBox="0 0 24 24"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7H14a3.5 3.5 0 0 1 0 7H6"/></svg>
+                大模型参考价
+              </div>
+              <div class="price">¥31.8万 - ¥36.5万</div>
+              <div class="pill-row"><span class="pill pink">含税</span><span class="pill">需人工验证</span></div>
+            </div>
+            <div class="price-card">
+              <div class="source">
+                <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 9h8"/><path d="M8 13h8"/><path d="M8 17h4"/></svg>
+                同型号中标价
+              </div>
+              <div class="price">¥33.8万</div>
+              <div class="pill-row"><span class="pill green">可信度高</span><span class="pill">中国政府招标网</span></div>
+            </div>
+            <div class="price-card">
+              <div class="source">
+                <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-7"/></svg>
+                历史项目价
+              </div>
+              <div class="price">¥34.5万</div>
+              <div class="pill-row"><span class="pill">本公司案例</span><span class="pill green">已审核</span></div>
+            </div>
+            <div class="price-card">
+              <div class="source">
+                <svg viewBox="0 0 24 24"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>
+                推荐采用
+              </div>
+              <div class="price">¥34.0万</div>
+              <div class="pill-row"><span class="pill orange">需审核</span><span class="pill">证据 3 项</span></div>
+            </div>
+          </div>
+
+          <div class="split" style="margin-top:16px">
+            <div class="panel">
+              <div class="section-title">
+                <h2>来源定位与价格证据</h2>
+                <div class="top-actions">
+                  <button class="btn">查看/选择全部57个结果</button>
+                  <button class="btn">上传/选择自有依据</button>
+                  <button class="btn">
+                    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+                    导出证据清单
+                  </button>
+                </div>
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>来源</th>
+                    <th>匹配</th>
+                    <th>价格</th>
+                    <th>时间</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><b>某市视频智能化平台硬件采购中标公告</b><br><span class="muted">中国政府招标网，采购单位：某市数据局</span></td>
+                    <td><span class="pill green">同型号</span></td>
+                    <td><b>¥338,000</b><br><span class="muted">单台含税</span></td>
+                    <td>2026-03-12</td>
+                    <td><div class="table-actions"><button class="mini-btn primary-lite">定位来源</button><button class="mini-btn">加入价格库</button></div></td>
+                  </tr>
+                  <tr>
+                    <td><b>智慧园区算力节点建设项目成交公告</b><br><span class="muted">采招平台，配置接近但内存不同</span></td>
+                    <td><span class="pill orange">同规格</span></td>
+                    <td><b>¥352,000</b><br><span class="muted">总价换算</span></td>
+                    <td>2026-01-28</td>
+                    <td><div class="table-actions"><button class="mini-btn primary-lite">定位来源</button><button class="mini-btn">人工复核</button></div></td>
+                  </tr>
+                  <tr>
+                    <td><b>历史项目：区县视频分析平台</b><br><span class="muted">本公司案例库，已归档报告</span></td>
+                    <td><span class="pill green">同用途</span></td>
+                    <td><b>¥345,000</b><br><span class="muted">项目成交价</span></td>
+                    <td>2025-11-16</td>
+                    <td><div class="table-actions"><button class="mini-btn primary-lite">查看案例</button><button class="mini-btn">引用</button></div></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="side-stack">
+              <div class="panel">
+                <div class="section-title">
+                  <h2>替代方案</h2>
+                  <span class="pill">3 个候选</span>
+                </div>
+                <div class="mask-row">
+                  <div><b>GPU加速型服务器 A</b><br><span class="muted">同档位，价格低 4.2%</span></div>
+                  <span class="pill green">可替代</span>
+                </div>
+                <div class="mask-row">
+                  <div><b>推理优化服务器 B</b><br><span class="muted">GPU数量较少，需确认性能</span></div>
+                  <span class="pill orange">需复核</span>
+                </div>
+                <div class="mask-row">
+                  <div><b>通用计算节点 C</b><br><span class="muted">能力不足，不建议采用</span></div>
+                  <span class="pill">不推荐</span>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="section-title">
+                  <h2>价格交叉校验</h2>
+                  <span class="pill green">区间合理</span>
+                </div>
+                <div class="kv">
+                  <div><span>价格区间</span><b>¥31.8万 - ¥36.5万</b></div>
+                  <div><span>拟采用价</span><b>¥34.0万</b></div>
+                  <div><span>偏离度</span><b class="good">+0.6%</b></div>
+                  <div><span>风险</span><b>同型号不同配置需复核</b></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:16px">
+            <div class="section-title">
+              <h2>查看 / 选择本次查询结果</h2>
+              <span class="pill pink">57 条结果</span>
+            </div>
+            <div class="filter-row">
+              <input value="2023-01-05 ~ 2026-02-11" aria-label="日期范围">
+              <select aria-label="参数筛选"><option>请选择参数</option><option>GPU</option><option>CPU</option><option>内存</option></select>
+              <select aria-label="地区筛选"><option>请选择地区</option><option>黑龙江</option><option>陕西</option><option>四川</option></select>
+              <select aria-label="单价筛选"><option>所有单价</option><option>低于审定价</option><option>高于审定价</option></select>
+              <select aria-label="依据筛选"><option>所有依据</option><option>中国政府招标网</option><option>自有依据</option></select>
+              <input value="AI 算法服务器" aria-label="关键词搜索">
+              <button class="btn fill">搜索</button>
+              <button class="btn">重置</button>
+            </div>
+
+            <div class="result-card">
+              <div class="result-card-head">
+                <div class="result-card-title">
+                  <input type="checkbox" checked aria-label="设置为价格依据">
+                  <div>
+                    <b>兴安盟公安局足迹信息研判平台系统项目结果公告</b>
+                    <div class="pill-row" style="margin-top:8px">
+                      <span class="pill green">设置为价格依据</span>
+                      <span class="pill">中国政府招标网</span>
+                      <span class="pill green">价格低 45%</span>
+                    </div>
+                  </div>
+                </div>
+                <button class="btn warn">权威认证 查看询价来源</button>
+              </div>
+              <table>
+                <thead>
+                  <tr><th>名称</th><th>品牌</th><th>型号/规格</th><th>数量</th><th>单价</th><th>日期</th><th>项目所在地</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>AI算力服务器</td><td>内部展示</td><td>GPU 8卡 / 双路 CPU / 512GB</td><td>1 项</td><td>¥1,296,650</td><td>2023/10/10</td><td>内蒙古自治区-兴安盟</td></tr>
+                </tbody>
+              </table>
+              <div class="result-detail">详细参数：用于视频结构化分析、模型推理和智能研判。来源页面需保存公告标题、发布日期、项目所在地、来源链接和匹配字段。</div>
+            </div>
+
+            <div class="result-card">
+              <div class="result-card-head">
+                <div class="result-card-title">
+                  <input type="checkbox" aria-label="设置为价格依据">
+                  <div>
+                    <b>四川护理职业学院附属医院智慧管理系统采购项目公开招标中标公告</b>
+                    <div class="pill-row" style="margin-top:8px">
+                      <span class="pill">候选依据</span>
+                      <span class="pill">中国政府招标网</span>
+                      <span class="pill orange">价格偏离需复核</span>
+                    </div>
+                  </div>
+                </div>
+                <button class="btn warn">权威认证 查看询价来源</button>
+              </div>
+              <table>
+                <thead>
+                  <tr><th>名称</th><th>品牌</th><th>型号/规格</th><th>数量</th><th>单价</th><th>日期</th><th>项目所在地</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>AI算法服务器</td><td>内部展示</td><td>ThinkServer SR658H V2-D2</td><td>1 台</td><td>¥92,900</td><td>2024/12/23</td><td>黑龙江省-黑河市</td></tr>
+                </tbody>
+              </table>
+              <div class="result-detail">详细参数：同类服务器但配置差异较大，不能直接作为同型号依据，需要人工复核后才可加入价格依据项目。</div>
+            </div>
+          </div>
+
+          <div class="grid cols-2" style="margin-top:16px">
+            <div class="panel">
+              <div class="section-title">
+                <h2>价格分析</h2>
+                <div class="tabs"><button class="tab active">价格依据项目（3条）</button><button class="tab">全部数据（57条）</button></div>
+              </div>
+              <table>
+                <thead><tr><th>来源</th><th>条数</th><th>占比</th><th>说明</th></tr></thead>
+                <tbody>
+                  <tr><td>中国政府招标网</td><td>57</td><td>100%</td><td>当前查询结果全部来自该来源</td></tr>
+                  <tr><td>自有依据</td><td>0</td><td>0%</td><td>可上传报价单、合同、报告补充</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="panel">
+              <div class="section-title">
+                <h2>价格分布</h2>
+                <span class="pill green">审定价位于合理区间</span>
+              </div>
+              <div class="chart" aria-label="价格分布图">
+                <div style="height:42%"><span>92,900</span></div>
+                <div style="height:58%"><span>887,160</span></div>
+                <div style="height:76%"><span>1,296,650</span></div>
+                <div style="height:88%"><span>2,364,091</span></div>
+                <div style="height:96%"><span>2,590,000</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="page" id="page-dashboard">
+          <div class="page-top">
+            <div>
+              <div class="eyebrow">
+                <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-7"/></svg>
+                硬件造价工作台
+              </div>
+              <h1>项目硬件造价总览</h1>
+              <p class="lead">围绕项目硬件清单、价格证据、询价缺口、报告脱敏和风险预警，给造价工程师一个可操作的入口。</p>
+            </div>
+            <div class="top-actions">
+              <button class="btn">上传清单</button>
+              <button class="btn fill">生成报告</button>
+            </div>
+          </div>
+
+          <div class="grid cols-4">
+            <div class="panel metric">
+              <div class="label">硬件造价总额</div>
+              <div class="value">¥428.6万</div>
+              <div class="note">已审核 72%，待审核 28%</div>
+            </div>
+            <div class="panel metric">
+              <div class="label">清单项数量</div>
+              <div class="value">86</div>
+              <div class="note">12 项需要补充价格</div>
+            </div>
+            <div class="panel metric">
+              <div class="label">证据完整率</div>
+              <div class="value good">91%</div>
+              <div class="note">中标证据 24 条</div>
+            </div>
+            <div class="panel metric">
+              <div class="label">报告脱敏状态</div>
+              <div class="value hot">3</div>
+              <div class="note">检测到 3 处品牌词</div>
+            </div>
+          </div>
+
+          <div class="grid cols-2" style="margin-top:16px">
+            <div class="panel">
+              <div class="section-title">
+                <h2>项目清单</h2>
+                <span class="pill orange">待处理 12 项</span>
+              </div>
+              <table>
+                <thead>
+                  <tr><th>设备</th><th>数量</th><th>价格状态</th><th>动作</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>AI算力服务器（GPU加速型）</td><td>6 台</td><td><span class="pill orange">待询价</span></td><td><button class="mini-btn primary-lite" data-page="inquiry">智能询价</button></td></tr>
+                  <tr><td>核心交换机</td><td>4 台</td><td><span class="pill green">已审核</span></td><td><button class="mini-btn">查看证据</button></td></tr>
+                  <tr><td>视频监控摄像机</td><td>126 台</td><td><span class="pill">价格过期</span></td><td><button class="mini-btn">更新价格</button></td></tr>
+                  <tr><td>企业级存储设备</td><td>2 套</td><td><span class="pill green">已审核</span></td><td><button class="mini-btn">查看案例</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="panel">
+              <div class="section-title">
+                <h2>造价构成</h2>
+                <span class="pill">按分类</span>
+              </div>
+              <div class="chart" aria-label="造价分类柱状图">
+                <div style="height:80%"><span>计算</span></div>
+                <div style="height:42%"><span>网络</span></div>
+                <div style="height:62%"><span>安防</span></div>
+                <div style="height:36%"><span>存储</span></div>
+                <div style="height:28%"><span>配套</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="page" id="page-resource">
+          <div class="page-top">
+            <div>
+              <div class="eyebrow">
+                <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5"/><path d="M12 22V12"/></svg>
+                硬件资源库
+              </div>
+              <h1>将硬件拆成可计量资源</h1>
+              <p class="lead">资源库保留内部品牌和型号，用于识别、匹配和询价；对客户报告输出时转换为通用设备名称。</p>
+            </div>
+            <div class="top-actions">
+              <button class="btn">导入资源</button>
+              <button class="btn fill">新增硬件</button>
+            </div>
+          </div>
+
+          <div class="grid cols-3">
+            <div class="panel metric">
+              <div class="label">资源总数</div>
+              <div class="value">1,286</div>
+              <div class="note">本月新增 84 条</div>
+            </div>
+            <div class="panel metric">
+              <div class="label">替代关系覆盖率</div>
+              <div class="value">46%</div>
+              <div class="note">计算设备覆盖最高</div>
+            </div>
+            <div class="panel metric">
+              <div class="label">待审核资源</div>
+              <div class="value orange">17</div>
+              <div class="note">询价入库 9 条</div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:16px">
+            <div class="section-title">
+              <h2>资源清单</h2>
+              <div class="tabs"><button class="tab active">全部</button><button class="tab">待审核</button><button class="tab">询价入库</button></div>
+            </div>
+            <table>
+              <thead>
+                <tr><th>通用名称</th><th>内部识别</th><th>分类</th><th>替代关系</th><th>状态</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>AI算力服务器（GPU加速型）</td><td>内部品牌和型号仅工作视图展示</td><td>计算设备 / 服务器</td><td><span class="pill green">3 个</span></td><td><span class="pill orange">待审核</span></td></tr>
+                <tr><td>核心交换机</td><td>48 口万兆，上联 100G</td><td>网络设备 / 交换机</td><td><span class="pill">6 个</span></td><td><span class="pill green">有效</span></td></tr>
+                <tr><td>视频监控摄像机</td><td>400 万像素，低照度</td><td>安防设备 / 摄像机</td><td><span class="pill">12 个</span></td><td><span class="pill green">有效</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="page" id="page-price">
+          <div class="page-top">
+            <div>
+              <div class="eyebrow">
+                <svg viewBox="0 0 24 24"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7H14a3.5 3.5 0 0 1 0 7H6"/></svg>
+                硬件价格库
+              </div>
+              <h1>价格不是结论，是证据集合</h1>
+              <p class="lead">价格库与硬件资源库联动，同一资源可沉淀多来源、多时间、多口径价格。页面明确区分市场价格库和项目价格库，避免不同来源价格混用。</p>
+            </div>
+            <div class="top-actions">
+              <button class="btn">同步资源库</button>
+              <button class="btn fill">新增价格</button>
+            </div>
+          </div>
+
+          <div class="grid cols-4">
+            <div class="panel metric"><div class="label">关联资源</div><div class="value">1,286</div><div class="note">与资源库实时联动</div></div>
+            <div class="panel metric"><div class="label">市场价格库</div><div class="value">5,312</div><div class="note">公开报价、供应商报价、中标价</div></div>
+            <div class="panel metric"><div class="label">项目价格库</div><div class="value">3,330</div><div class="note">历史项目、合同、报告沉淀</div></div>
+            <div class="panel metric"><div class="label">超期未更新</div><div class="value orange">126</div><div class="note">按分类周期提示更新</div></div>
+          </div>
+
+          <div class="grid cols-2" style="margin-top:16px">
+            <div class="panel tint">
+              <div class="section-title">
+                <h2>价格入库规则</h2>
+                <span class="pill pink">资源库联动</span>
+              </div>
+              <div class="stepper" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+                <div class="step"><div class="num">1</div><strong>选择硬件资源</strong><span>先关联资源库标准资源，未找到则创建待审核资源。</span></div>
+                <div class="step"><div class="num">2</div><strong>区分价格来源</strong><span>市场价格、项目价格、中标价格、供应商报价分开管理。</span></div>
+                <div class="step"><div class="num">3</div><strong>记录时间口径</strong><span>保留采集时间、有效期、含税口径、地区和可信度。</span></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="section-title">
+                <h2>来源维度</h2>
+                <span class="pill orange">同资源多价格</span>
+              </div>
+              <div class="kv">
+                <div><span>市场价格</span><b>电商平台、供应商报价、公开中标公告</b></div>
+                <div><span>项目价格</span><b>本公司项目、三方项目、合同与造价报告</b></div>
+                <div><span>时间维度</span><b>采集时间、公告时间、合同签署时间、有效期</b></div>
+                <div><span>证据维度</span><b>来源链接、合同附件、报告附件、报价单</b></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:16px">
+            <div class="section-title">
+              <h2>价格记录</h2>
+              <div class="tabs"><button class="tab active">全部价格</button><button class="tab">市场价格库</button><button class="tab">项目价格库</button></div>
+            </div>
+            <table>
+              <thead>
+                <tr><th>关联资源</th><th>价格库类型</th><th>价格来源</th><th>价格与口径</th><th>时间维度</th><th>状态</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>AI算力服务器（GPU加速型）</b><br><span class="muted">资源库编码 HW-CAL-1028</span></td>
+                  <td><span class="pill pink">市场价格库</span></td>
+                  <td>公共资源交易平台<br><span class="muted">中标公告，同型号匹配</span></td>
+                  <td><b>¥338,000</b><br><span class="muted">含税单价，人民币</span></td>
+                  <td>公告：2026-03-12<br><span class="muted">采集：2026-05-18</span></td>
+                  <td><span class="pill orange">待确认</span></td>
+                </tr>
+                <tr>
+                  <td><b>核心交换机</b><br><span class="muted">资源库编码 HW-NET-0431</span></td>
+                  <td><span class="pill green">项目价格库</span></td>
+                  <td>本公司历史项目<br><span class="muted">合同 + 造价报告</span></td>
+                  <td><b>¥48,600</b><br><span class="muted">含税项目成交价</span></td>
+                  <td>合同：2025-11-16<br><span class="muted">归档：2026-01-08</span></td>
+                  <td><span class="pill green">有效</span></td>
+                </tr>
+                <tr>
+                  <td><b>企业级存储设备</b><br><span class="muted">资源库编码 HW-STO-0096</span></td>
+                  <td><span class="pill pink">市场价格库</span></td>
+                  <td>供应商公开报价<br><span class="muted">报价单附件</span></td>
+                  <td><b>¥126,800</b><br><span class="muted">含税，华东地区</span></td>
+                  <td>报价：2026-04-20<br><span class="muted">有效期 30 天</span></td>
+                  <td><span class="pill">即将过期</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="page" id="page-case">
+          <div class="page-top">
+            <div>
+              <div class="eyebrow">
+                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
+                项目案例库
+              </div>
+              <h1>把合同、报告和中标材料沉淀为案例</h1>
+              <p class="lead">历史项目案例需要上传保存造价报告，造价服务合同非必填。案例来源区分本公司和三方，材料解析后可沉淀硬件资源、项目价格和报告证据。</p>
+            </div>
+            <div class="top-actions">
+              <button class="btn">上传材料</button>
+              <button class="btn fill">解析入库</button>
+            </div>
+          </div>
+
+          <div class="grid cols-3">
+            <div class="panel metric"><div class="label">案例总数</div><div class="value">342</div><div class="note">本公司 218，三方 124</div></div>
+            <div class="panel metric"><div class="label">报告归档率</div><div class="value good">93%</div><div class="note">造价报告作为必备核心材料</div></div>
+            <div class="panel metric"><div class="label">可提取硬件项</div><div class="value">4,916</div><div class="note">待确认 78 项</div></div>
+          </div>
+
+          <div class="grid cols-2" style="margin-top:16px">
+            <div class="panel tint">
+              <div class="section-title">
+                <h2>历史项目材料要求</h2>
+                <span class="pill orange">独立权限控制</span>
+              </div>
+              <div class="kv">
+                <div><span>案例类型</span><b>本公司项目、三方项目、公开中标项目</b></div>
+                <div><span>造价报告</span><b>历史项目建议必传，作为案例核心依据</b></div>
+                <div><span>造价服务合同</span><b>非必填，有则归档并关联案例</b></div>
+                <div><span>解析结果</span><b>硬件名称、规格、数量、价格进入待确认</b></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="section-title">
+                <h2>案例入库流程</h2>
+                <span class="pill pink">沉淀知识</span>
+              </div>
+              <div class="stepper" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+                <div class="step"><div class="num">1</div><strong>上传材料</strong><span>报告、合同、清单、中标公告。</span></div>
+                <div class="step"><div class="num">2</div><strong>解析硬件</strong><span>提取型号、描述、数量和价格。</span></div>
+                <div class="step"><div class="num">3</div><strong>确认沉淀</strong><span>进入资源库、价格库和案例库。</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:16px">
+            <div class="section-title">
+              <h2>案例材料</h2>
+              <div class="tabs"><button class="tab active">全部案例</button><button class="tab">本公司</button><button class="tab">三方</button></div>
+            </div>
+            <table>
+              <thead>
+                <tr><th>案例</th><th>案例类型</th><th>造价报告</th><th>造价服务合同</th><th>硬件提取</th><th>动作</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><b>区县视频分析平台</b><br><span class="muted">2025 年项目归档</span></td><td><span class="pill green">本公司</span></td><td><span class="pill green">已上传</span></td><td><span class="pill">已上传</span></td><td>42 项，已确认 38 项</td><td><button class="mini-btn">查看</button></td></tr>
+                <tr><td><b>智慧园区算力节点</b><br><span class="muted">公开中标项目</span></td><td><span class="pill">三方/公开</span></td><td><span class="pill orange">待补充</span></td><td><span class="pill">非必填</span></td><td>16 项，待确认</td><td><button class="mini-btn primary-lite">确认入库</button></td></tr>
+                <tr><td><b>政务云扩容项目</b><br><span class="muted">三方材料上传</span></td><td><span class="pill orange">三方</span></td><td><span class="pill green">已上传</span></td><td><span class="pill">未上传</span></td><td>解析中</td><td><button class="mini-btn">查看日志</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="page" id="page-contract">
+          <div class="page-top">
+            <div>
+              <div class="eyebrow">
+                <svg viewBox="0 0 24 24"><path d="M10 4H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/><path d="M18 2v6"/><path d="M15 5h6"/><path d="M7 10h8"/><path d="M7 14h10"/><path d="M7 18h6"/></svg>
+                项目合同库
+              </div>
+              <h1>统一维护本公司与三方项目合同</h1>
+              <p class="lead">项目合同库用于维护本公司自己的项目建设合同，以及三方项目合同。合同类型必须区分本公司和三方，合同解析出的硬件资源可进入资源库待确认。</p>
+            </div>
+            <div class="top-actions">
+              <button class="btn">上传合同</button>
+              <button class="btn fill">解析硬件资源</button>
+            </div>
+          </div>
+
+          <div class="grid cols-4">
+            <div class="panel metric"><div class="label">合同总数</div><div class="value">526</div><div class="note">本公司 318，三方 208</div></div>
+            <div class="panel metric"><div class="label">本公司合同</div><div class="value">318</div><div class="note">项目建设合同为主</div></div>
+            <div class="panel metric"><div class="label">三方合同</div><div class="value">208</div><div class="note">用于价格与案例参考</div></div>
+            <div class="panel metric"><div class="label">待确认硬件</div><div class="value orange">64</div><div class="note">解析后进入资源库审核</div></div>
+          </div>
+
+          <div class="grid cols-2" style="margin-top:16px">
+            <div class="panel tint">
+              <div class="section-title">
+                <h2>合同库维护范围</h2>
+                <span class="pill pink">类型区分</span>
+              </div>
+              <div class="kv">
+                <div><span>本公司合同</span><b>维护本公司自己的项目建设合同</b></div>
+                <div><span>三方合同</span><b>维护外部项目合同，作为案例与价格参考</b></div>
+                <div><span>合同类型</span><b>本公司 / 三方 / 中标合同 / 其他材料</b></div>
+                <div><span>自动关联</span><b>有合同和报告时，关联项目案例库</b></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="section-title">
+                <h2>合同解析入库</h2>
+                <span class="pill orange">人工确认</span>
+              </div>
+              <div class="stepper" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+                <div class="step"><div class="num">1</div><strong>上传合同</strong><span>记录合同类型、项目、签署时间和金额。</span></div>
+                <div class="step"><div class="num">2</div><strong>解析硬件</strong><span>提取硬件名称、型号、规格、数量、价格。</span></div>
+                <div class="step"><div class="num">3</div><strong>入库审核</strong><span>硬件进资源库，价格进项目价格库。</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:16px">
+            <div class="section-title">
+              <h2>合同清单</h2>
+              <div class="tabs"><button class="tab active">全部合同</button><button class="tab">本公司</button><button class="tab">三方</button></div>
+            </div>
+            <table>
+              <thead>
+                <tr><th>合同名称</th><th>合同类型</th><th>项目关联</th><th>硬件解析</th><th>价格沉淀</th><th>动作</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>区县视频分析平台建设合同</b><br><span class="muted">签署时间：2025-11-16</span></td>
+                  <td><span class="pill green">本公司</span></td>
+                  <td>区县视频分析平台案例</td>
+                  <td>42 项，38 项已确认</td>
+                  <td><span class="pill green">已入项目价格库</span></td>
+                  <td><button class="mini-btn">查看</button></td>
+                </tr>
+                <tr>
+                  <td><b>智慧园区算力节点采购合同</b><br><span class="muted">来源：三方项目材料</span></td>
+                  <td><span class="pill orange">三方</span></td>
+                  <td>智慧园区算力节点案例</td>
+                  <td>16 项待确认</td>
+                  <td><span class="pill orange">待审核</span></td>
+                  <td><button class="mini-btn primary-lite">确认入库</button></td>
+                </tr>
+                <tr>
+                  <td><b>政务云扩容项目合同</b><br><span class="muted">签署时间：2026-01-08</span></td>
+                  <td><span class="pill green">本公司</span></td>
+                  <td>政务云扩容项目</td>
+                  <td>解析中</td>
+                  <td><span class="pill">未入库</span></td>
+                  <td><button class="mini-btn">查看日志</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="page" id="page-report">
+          <div class="page-top">
+            <div>
+              <div class="eyebrow">
+                <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+                报告脱敏
+              </div>
+              <h1>客户报告正文不展示品牌</h1>
+              <p class="lead">内部保留完整品牌、型号、来源和证据，客户交付版只展示通用设备名称、规格能力和价格依据摘要。</p>
+            </div>
+            <div class="top-actions">
+              <button class="btn warn">发现 3 处品牌词</button>
+              <button class="btn fill">导出客户报告</button>
+            </div>
+          </div>
+
+          <div class="grid cols-2">
+            <div class="report-preview">
+              <h2>硬件造价报告</h2>
+              <p class="lead" style="margin-bottom:14px">项目硬件清单按通用设备名称和规格能力表达，价格来源以证据编号方式展示。</p>
+              <div class="report-line"><strong>AI算力服务器（GPU加速型）</strong><span>6 台</span><span>¥2,040,000</span></div>
+              <div class="report-line"><strong>核心交换机</strong><span>4 台</span><span>¥194,400</span></div>
+              <div class="report-line"><strong>视频监控摄像机</strong><span>126 台</span><span>¥617,400</span></div>
+              <div class="report-line"><strong>企业级存储设备</strong><span>2 套</span><span>¥253,600</span></div>
+              <p class="lead" style="margin-top:18px">价格依据：市场价格、中标价格、历史项目价格综合校验。原始链接和品牌信息进入内部证据附件。</p>
+            </div>
+
+            <div class="panel">
+              <div class="section-title">
+                <h2>导出前检查</h2>
+                <span class="pill orange">需处理</span>
+              </div>
+              <div class="mask-check">
+                <div class="mask-row"><div><b>品牌字段</b><br><span class="muted">正文中不得展示</span></div><span class="pill green">已隐藏</span></div>
+                <div class="mask-row"><div><b>型号字段</b><br><span class="muted">默认不展示，必要时转规格描述</span></div><span class="pill orange">2 处待确认</span></div>
+                <div class="mask-row"><div><b>供应商名称</b><br><span class="muted">仅进入内部证据附件</span></div><span class="pill green">已隐藏</span></div>
+                <div class="mask-row"><div><b>来源链接</b><br><span class="muted">正文使用证据编号</span></div><span class="pill green">已转换</span></div>
+                <div class="mask-row"><div><b>原始证据</b><br><span class="muted">归档版保留，客户版脱敏</span></div><span class="pill green">已分离</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="page" id="page-log">
+          <div class="page-top">
+            <div>
+              <div class="eyebrow">
+                <svg viewBox="0 0 24 24"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg>
+                操作日志
+              </div>
+              <h1>敏感价格访问和异常操作预警</h1>
+              <p class="lead">价格查询、证据导出、报告脱敏、AI询价入库等关键动作都需要可记录、可审计、可预警。</p>
+            </div>
+            <div class="top-actions">
+              <button class="btn">导出日志</button>
+              <button class="btn fill">处理预警</button>
+            </div>
+          </div>
+
+          <div class="grid cols-3">
+            <div class="panel metric"><div class="label">今日敏感查询</div><div class="value">47</div><div class="note">非项目相关 2 次</div></div>
+            <div class="panel metric"><div class="label">高风险预警</div><div class="value hot">2</div><div class="note">批量导出被拦截</div></div>
+            <div class="panel metric"><div class="label">报告脱敏提醒</div><div class="value orange">3</div><div class="note">待用户确认</div></div>
+          </div>
+
+          <div class="panel" style="margin-top:16px">
+            <div class="section-title">
+              <h2>最新日志</h2>
+              <span class="pill">按风险等级排序</span>
+            </div>
+            <div class="log-row"><span>09:42:18</span><div><b>普通用户查询 AI算力服务器价格明细</b><br><span class="muted">非项目相关人员，已记录预警</span></div><span class="pill orange">中风险</span></div>
+            <div class="log-row"><span>09:38:02</span><div><b>造价工程师导出客户报告</b><br><span class="muted">导出前命中 3 处品牌词，已拦截</span></div><span class="pill orange">需处理</span></div>
+            <div class="log-row"><span>09:21:35</span><div><b>价格维护员确认中标价格入库</b><br><span class="muted">来源：公共资源交易平台</span></div><span class="pill green">正常</span></div>
+            <div class="log-row"><span>09:02:44</span><div><b>资源管理员审核新增硬件资源</b><br><span class="muted">资源：AI算力服务器（GPU加速型）</span></div><span class="pill green">正常</span></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const buttons = document.querySelectorAll("[data-page]");
+    const pages = document.querySelectorAll(".page");
+    const subButtons = document.querySelectorAll(".subnav button[data-page]");
+    const threadItems = document.querySelectorAll(".thread-item[data-page]");
+
+    function setPage(name) {
+      pages.forEach((page) => page.classList.toggle("active", page.id === "page-" + name));
+      subButtons.forEach((button) => button.classList.toggle("active", button.dataset.page === name));
+      threadItems.forEach((item) => item.classList.toggle("active", item.dataset.page === name));
+      document.body.classList.toggle("inquiry-layout", name === "inquiry");
+    }
+
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => setPage(button.dataset.page));
+    });
+
+    document.getElementById("newInquiry").addEventListener("click", () => setPage("inquiry"));
+
+    const runButtons = [document.getElementById("runQuery"), document.getElementById("runQueryTop")];
+    runButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const status = document.getElementById("queryStatus");
+        status.textContent = "已完成：命中 57 条结果，其中中国政府招标网 57 条，生成 1 个推荐采用价";
+        document.querySelector(".price-card.highlight").style.boxShadow = "0 0 0 3px rgba(243, 11, 131, 0.10)";
+      });
+    });
+  </script>
+</body>
+</html>
